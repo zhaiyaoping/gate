@@ -57,7 +57,18 @@ jobs:
             exit 1
           fi
           echo "检测域名已配置：${DOMAIN}"
-
+- name: Debug worker connectivity
+  env:
+    DOMAIN: ${{ secrets.DOMAIN }}
+  run: |
+    echo "DNS lookup:"
+    getent hosts "${DOMAIN}" || true
+    echo "--- root ---"
+    curl -sS -i --max-time 20 "https://${DOMAIN}/" | head -15 || true
+    echo "--- check ---"
+    curl -sS -i --max-time 20 "https://${DOMAIN}/check?sstp=vpn:vpn@203.0.113.1:443" | head -25 || true
+    echo "--- python requests ---"
+    python3 -c "import requests,os; r=requests.get('https://'+os.environ['DOMAIN']+'/check?sstp=vpn:vpn@203.0.113.1:443', timeout=25); print(r.status_code); print(r.text[:300])" || true
       - name: Run pipeline
         env:
           CHECK_WORKER: "https://${{ secrets.DOMAIN }}/check?sstp=vpn:vpn@"
