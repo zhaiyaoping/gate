@@ -57,7 +57,7 @@ jobs:
             exit 1
           fi
           echo "检测域名已配置：${DOMAIN}"
-      -  name: Debug worker connectivity
+      - name: Debug worker connectivity
         env:
           DOMAIN: ${{ secrets.DOMAIN }}
         run: |
