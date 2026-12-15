@@ -57,17 +57,7 @@ jobs:
             exit 1
           fi
           echo "检测域名已配置：${DOMAIN}"
-      - name: Debug worker connectivity
-        env:
-          DOMAIN: ${{ secrets.DOMAIN }}
-        run: |
-          echo "secret length: ${#DOMAIN}"
-          printf '%s' "${DOMAIN}" | od -c | head -5
-          echo "--- resolve secret value ---"
-          getent hosts "${DOMAIN}" || true
-          echo "--- resolve hardcoded domain ---"
-          getent hosts check.zaiyp.eu.cc || true
-          curl -sS -o /dev/null -w "hardcoded status: %{http_code}\n" --max-time 20 "https://check.zaiyp.eu.cc/check?sstp=vpn:vpn@203.0.113.1:443" || true
+      
       - name: Run pipeline
         env:
           CHECK_WORKER: "https://${{ secrets.DOMAIN }}/check?sstp=vpn:vpn@"
